@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseQueue — Interactive Rate Limiter &amp; DLQ Simulator</title>
+  <meta name="description" content="Interactive browser simulator mirroring PulseQueue's Java Spring Boot token-bucket rate limiter, Idempotency-Key deduplication, exponential backoff, and dead-letter queue." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>PulseQueue Service</span>
+        <span class="pill">Interactive Simulator</span>
+      </div>
+      <nav class="nav-links">
+        <a href="https://github.com/Visheshdagar/pulsequeue-service" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://visheshdagar.github.io" target="_blank" rel="noopener">Portfolio</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <section class="hero">
+      <h1>Idempotent Job Queue, Token Bucket &amp; DLQ</h1>
+      <p class="subtitle">
+        Browser simulation mirroring the <strong>Java 21 + Spring Boot 3.4</strong> REST backend: test
+        <code>Idempotency-Key</code> deduplication, burst <strong>HTTP 429</strong> token-bucket throttling,
+        <strong>exponential backoff</strong> (`5s → 10s → 20s`), and <strong>Dead-Letter Queue</strong> replay.
+      </p>
+      <div class="stats-row" id="stats-row"></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <h2>Enqueue Job (<code>POST /v1/jobs</code>)</h2>
+          <span class="badge" id="bucket-badge">Tokens: 5 / 5</span>
+        </div>
+        <div class="form-grid">
+          <label>Idempotency-Key
+            <input id="idem-key" type="text" value="order-inv-901" />
+          </label>
+          <label>Job Type
+            <select id="job-type">
+              <option value="webhook.invoice_paid">webhook.invoice_paid</option>
+              <option value="email.welcome">email.welcome</option>
+              <option value="report.export_csv">report.export_csv</option>
+            </select>
+          </label>
+          <label>Max Retries
+            <select id="max-retries">
+              <option value="2">2 attempts</option>
+              <option value="3" selected>3 attempts</option>
+              <option value="4">4 attempts</option>
+            </select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="enqueue-btn">Send POST /v1/jobs</button>
+          <button class="btn-secondary" id="burst-btn">Burst ×4 (test 429)</button>
+          <button class="btn-secondary" id="new-key-btn">New Key</button>
+        </div>
+        <div class="bucket-bar-wrap">
+          <div class="bucket-label">Token bucket refills at 1 token / 2.5s</div>
+          <div class="bucket-track"><div id="bucket-fill" class="bucket-fill"></div></div>
+        </div>
+        <pre id="response-log" class="response-log">Waiting for request...</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Live Queue State</h2>
+          <span class="badge badge-muted">Click Fail / Complete / Replay</span>
+        </div>
+        <div id="queue-list" class="queue-list"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Backend Architecture &amp; Contract</h2>
+        <span class="badge badge-muted">Spring Boot 3.4 · Java 21 · JPA/H2</span>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-box">
+          <h3>Idempotency Guard</h3>
+          <p>Unique database index on <code>idempotency_key</code> returns <code>200 OK</code> with <code>X-Idempotent-Replay: true</code> on duplicate retries without duplicating side effects.</p>
+        </div>
+        <div class="arch-box">
+          <h3>Token-Bucket Limiter</h3>
+          <p>Thread-safe per-client <code>ConcurrentHashMap</code> bucket with synchronized continuous refill; emits <code>HTTP 429</code> + <code>Retry-After</code> headers when exhausted.</p>
+        </div>
+        <div class="arch-box">
+          <h3>Backoff &amp; DLQ Replay</h3>
+          <p>Capped exponential retry delay <code>min(300s, 5s × 2^(attempt-1))</code> promotes exhausted jobs to <code>DEAD_LETTER</code> with one-click <code>POST /replay</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    Built by <a href="https://visheshdagar.github.io" target="_blank" rel="noopener">Vishesh Dagar</a> ·
+    <a href="https://github.com/Visheshdagar/pulsequeue-service" target="_blank" rel="noopener">Java 21 Spring Boot Source &amp; JUnit 5 Tests</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

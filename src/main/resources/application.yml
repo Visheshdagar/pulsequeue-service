@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pulsequeue-service
+  datasource:
+    url: jdbc:h2:mem:pulsequeue;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+pulsequeue:
+  rate-limit:
+    capacity: 10
+    refill-per-minute: 30
+  retry:
+    base-delay-seconds: 5
+    max-delay-seconds: 300
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
