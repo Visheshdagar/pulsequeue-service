@@ -1,6 +1,7 @@
 package com.visheshdagar.pulsequeue.service;
 
 import com.visheshdagar.pulsequeue.model.RateLimitResult;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +19,7 @@ public class TokenBucketRateLimiter {
     private final LongSupplier clockMillis;
     private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
 
+    @Autowired
     public TokenBucketRateLimiter(
             @Value("${pulsequeue.rate-limit.capacity:10}") int capacity,
             @Value("${pulsequeue.rate-limit.refill-per-minute:30}") int refillPerMinute
